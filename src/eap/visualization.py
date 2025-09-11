@@ -6,6 +6,9 @@ import numpy as np
 import matplotlib
 import matplotlib.cm
 
+import matplotlib.pyplot as plt
+import os
+from typing import Dict, Any
 
 EDGE_TYPE_COLORS = {
     'q': "#FF00FF", # Purple
@@ -97,3 +100,51 @@ def color(cmap_name, index, rgb_order=False):
     # Get colormap and extract color.
     colormap = cmap(cmap_name, rgb_order)
     return colormap[int(val), 0, :].tolist()
+
+
+class EAPVisualizer:
+    """Visualizer for EAP analysis results"""
+
+    def __init__(self, log_dir: str, config):
+        self.log_dir = log_dir
+        self.config = config
+
+    def plot_eap_evolution(self, eap_history: Dict[int, Dict], model_name: str):
+        """Plot EAP metrics evolution over training"""
+        steps = sorted(eap_history.keys())
+
+        # Extract metrics
+        faithfulness = [eap_history[step]['faithfulness'] for step in steps]
+        baseline_perf = [eap_history[step]['baseline_performance'] for step in steps]
+        circuit_perf = [eap_history[step]['circuit_performance'] for step in steps]
+
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+
+        # Plot faithfulness evolution
+        ax1.plot(steps, faithfulness, 'b-', marker='o')
+        ax1.set_xlabel('Training Step')
+        ax1.set_ylabel('Circuit Faithfulness')
+        ax1.set_title('EAP Circuit Faithfulness Evolution')
+        ax1.grid(True)
+
+        # Plot performance comparison
+        ax2.plot(steps, baseline_perf, 'g-', label='Baseline', marker='s')
+        ax2.plot(steps, circuit_perf, 'r-', label='Circuit', marker='^')
+        ax2.set_xlabel('Training Step')
+        ax2.set_ylabel('CNP Performance')
+        ax2.set_title('Performance: Baseline vs Circuit')
+        ax2.legend()
+        ax2.grid(True)
+
+        plt.tight_layout()
+
+        # Save plot
+        if self.log_dir:
+            plot_dir = os.path.join(self.log_dir, 'eap_plots')
+            os.makedirs(plot_dir, exist_ok=True)
+            plt.savefig(os.path.join(plot_dir, f'{model_name}_eap_evolution.png'))
+
+        if self.config.show_plots:
+            plt.show()
+        else:
+            plt.close()
