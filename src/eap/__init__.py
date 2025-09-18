@@ -1,2 +1,19 @@
-def hello() -> str:
-    return "Hello from eap!"
+# Re-export from existing EAP library
+from .graph import Graph
+from .attribute import attribute
+from .evaluate import evaluate_graph, evaluate_baseline
+
+# Import your TRACE-style classes
+from .analyzer import EAPAnalyzer
+from .config import EAPConfig
+from .visualization import EAPVisualizer
+
+__all__ = [
+    'EAPAnalyzer',
+    'EAPConfig', 
+    'EAPVisualizer',
+    'Graph',
+    'attribute',
+    'evaluate_graph',
+    'evaluate_baseline'
+]
